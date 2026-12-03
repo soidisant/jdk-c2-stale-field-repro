@@ -163,7 +163,5 @@ JDK 26u also crashes on `ReproCrash26`.
 
 ## Reduction history
 
-[`reduction/NOTES.md`](reduction/NOTES.md): from the real SDK jars (step 1, [`reduction/Step1.java`](reduction/Step1.java))
-down to these files, each step checked with [`reduction/oracle.sh`](reduction/oracle.sh) (JDK 25 fails, JDK 25
-`-XX:-EliminateAllocations` and JDK 21 never fail; for the final files, JDK 26 must give a wrong result too). The
-intermediate step directories mentioned there are not published; the SDK jars are not redistributed.
+[`reduction/NOTES.md`](reduction/NOTES.md): how these files were reduced from the real SDK code (step 1:
+[`reduction/Step1.java`](reduction/Step1.java)), each step checked with [`reduction/oracle.sh`](reduction/oracle.sh).
