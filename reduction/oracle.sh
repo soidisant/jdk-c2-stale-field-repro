@@ -2,22 +2,24 @@
 # Decides whether a candidate reproducer still shows THE bug.
 #
 #   ./oracle.sh <runs> <java arguments after the JVM options...>
-#   ./oracle.sh 5 -cp 'step1-real-jars/out:step1-real-jars/lib/*' Step1 300000
+#   javac --release 8 -d out ../Repro.java && ./oracle.sh 5 -cp out Repro
 #
 # A candidate "is the bug" only if, over <runs> runs each:
-#   - JDK 25, default flags            : fails (exit code 97 = stale read) at least once
-# Any other non-zero exit code (class version error, crash...) aborts the oracle as INVALID (exit 3).
+#   - JDK 25, default flags             : fails (exit code 97 = stale read) at least once
 #   - JDK 25, -XX:-EliminateAllocations : never fails
-#   - JDK 21, default flags            : never fails
+#   - JDK 21, default flags             : never fails
+# Any other non-zero exit code (class version error, crash...) aborts the oracle as INVALID (exit 3).
+#
+# Which java binaries are used: JAVA25 and JAVA21 (default: SDKMAN layout under $JDKS).
 # Extra JVM options for every run: ORACLE_JVM_OPTS="-XX:CompileCommand=..."
-# Extra JDKs to report on (not part of the verdict): ORACLE_EXTRA_JDKS="27.0.1.1+4-tem 24.0.2.0+12-open"
+# Extra JDKs to report on (not part of the verdict), as directory names under $JDKS: ORACLE_EXTRA_JDKS="27.0.1.1+4-tem"
 set -uo pipefail
 
 RUNS=$1
 shift
 JDKS=${JDKS:-~/.sdkman/candidates/java}  # directory holding one sub-directory per JDK
-JDK25=$JDKS/25.0.2-tem/bin/java
-JDK21=$JDKS/21.0.9-tem/bin/java
+JDK25=${JAVA25:-$JDKS/25.0.2-tem/bin/java}
+JDK21=${JAVA21:-$JDKS/21.0.9-tem/bin/java}
 EXTRA_OPTS=(${ORACLE_JVM_OPTS:-})
 
 count_failures() {
