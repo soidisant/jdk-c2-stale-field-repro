@@ -30,7 +30,7 @@ jobs:
             ${{ matrix.java }}
 
       - name: Run reproducers
-        run: ./run-matrix.sh "$JAVA_HOME_21_X64/bin/javac" java >> "$GITHUB_STEP_SUMMARY"
+        run: ./run-matrix.sh "$JAVA_HOME_21_X64/bin/javac" java | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Keep JVM crash logs
         if: always()
