@@ -60,3 +60,25 @@ jobs:
 
       - name: Consolidated table
         run: python3 .github/scripts/summary.py results | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Build site
+        run: python3 .github/scripts/site.py results site
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  # Publishes the site (https://<owner>.github.io/<repo>/) for runs on main only, not for pull requests.
+  pages:
+    needs: summary
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5
