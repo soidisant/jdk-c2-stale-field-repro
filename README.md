@@ -6,8 +6,9 @@ Single-file reproducers, no dependency. Quick start (any JDK 11+, source-launche
 java Repro.java          # exit code 97 = wrong result, 0 = correct
 ```
 
-Native Linux x86_64 results for JDK 21 to 27, re-run on every push and weekly, are in the
-[JDK matrix workflow](../../actions/workflows/matrix.yml) (job summaries). `./run-matrix.sh [javac] [java]` produces the
+Latest results, readable without a GitHub account: **https://soidisant.github.io/jdk-c2-stale-field-repro/**
+(native Linux x86_64, JDK 21 to 27, re-run on every push and weekly by the
+[JDK matrix workflow](../../actions/workflows/matrix.yml)). `./run-matrix.sh [javac] [java]` produces the
 same table locally.
 
 Reproducers:
