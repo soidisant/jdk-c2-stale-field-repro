@@ -39,10 +39,28 @@ FAIL: holder.value read back as null right after being written, iteration ...   
 
 ## Results
 
-5 runs per line, up to 20 000 000 iterations per run. Exit code 97 = wrong result, 134 = JVM crash.
-Measured locally before publishing; see the workflow for native Linux x86_64.
+### Linux x86_64, native (GitHub Actions `ubuntu-latest`, Temurin, workflow run of 2026-12-03)
 
-### macOS 26.7, aarch64 — compiled with `javac --release 8` so that JDK 21–24 can load it
+5 runs per line. "wrong" = exit code 97, "crash" = JVM crash (exit code 134).
+
+| JDK | `Repro` | `ReproCrash26` | `ReproNoString` |
+|---|---|---|---|
+| 21.0.13.1, 22.0.2, 23.0.2 | pass 5/5 | pass 5/5 | pass 5/5 |
+| 24.0.2 | **wrong 5/5** | **wrong 5/5** | **wrong 5/5** |
+| 25.0.5.1 | **wrong 5/5** | **wrong 5/5** | **wrong 5/5** |
+| 26.0.2.1 | **wrong 5/5** | **crash 5/5** | **crash 5/5** |
+| 27.0.1.1 | pass 5/5 | pass 5/5 | pass 5/5 |
+
+| Option (JDK 24.0.2, 25.0.5.1, 26.0.2.1) | `Repro` | `ReproCrash26` | `ReproNoString` |
+|---|---|---|---|
+| `-XX:-EliminateAllocations` | pass 5/5 | pass 5/5 | **wrong 5/5** |
+| `-XX:-DoEscapeAnalysis` | pass 5/5 | pass 5/5 | pass 5/5 |
+
+Latest results: the [JDK matrix workflow](../../actions/workflows/matrix.yml).
+
+5 runs per line, up to 20 000 000 iterations per run. Exit code 97 = wrong result, 134 = JVM crash.
+
+### macOS 26.7, aarch64 (local) — compiled with `javac --release 8` so that JDK 21–24 can load it
 
 | JDK | `Repro` | `ReproCrash26` | `ReproNoString` |
 |---|---|---|---|
@@ -64,9 +82,9 @@ Measured locally before publishing; see the workflow for native Linux x86_64.
 | `-XX:-DoEscapeAnalysis` | pass 5/5 | pass 5/5 | pass 5/5 |
 | `-XX:+UnlockDiagnosticVMOptions -XX:-ReduceAllocationMerges` | wrong result 5/5 | wrong result 5/5 | wrong result 5/5 |
 
-On JDK 26.0.2.1 (2 runs each, `javac --release 8`), `-XX:-EliminateAllocations` does not avoid the wrong result for any
-of the three reproducers (and turns the `ReproCrash26`/`ReproNoString` crash into a wrong result); `-XX:-DoEscapeAnalysis`
-avoids it for all three.
+JDK 26.0.2.1 with `-XX:-EliminateAllocations`: on Linux x86_64 (workflow, 5 runs) it avoids the failure for `Repro` and
+`ReproCrash26` but not for `ReproNoString`; on macOS aarch64 (2 runs only) it avoided it for none of the three.
+`-XX:-DoEscapeAnalysis` avoided it everywhere.
 
 ### Linux x86_64 (Docker `eclipse-temurin:*-jdk` amd64 images, **emulated on the arm64 Mac**), `Repro` compiled with `javac --release 8`
 
