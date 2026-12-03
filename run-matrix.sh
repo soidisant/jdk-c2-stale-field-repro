@@ -5,6 +5,7 @@
 #   ./run-matrix.sh "$JAVA_HOME_21/bin/javac" "$JAVA_HOME_25/bin/java"
 #
 # Exit code of each run: 0 = correct, 97 = wrong result, 134 = JVM crash, anything else is reported as is.
+# Also writes work/results-<java.runtime.version>.tsv (one line per reproducer and option) for the summary job.
 set -u
 JAVAC=${1:-javac}
 JAVA=${2:-java}
@@ -19,6 +20,9 @@ done
 
 version=$("$JAVA" -XshowSettings:properties -version 2>&1 | sed -n 's/^ *java.runtime.version = //p')
 arch=$("$JAVA" -XshowSettings:properties -version 2>&1 | sed -n 's/^ *os.arch = //p')
+results="work/results-$version.tsv"
+printf "jdk\tos\tarch\tclass\toptions\truns\twrong\tcrash\tother\n" > "$results"
+
 echo "### $version ($(uname -s) $arch)"
 echo
 echo "| Reproducer | JVM options | Wrong result | Crash | Other exit codes |"
@@ -39,6 +43,7 @@ run() { # <class> [jvm options...]
     esac
   done
   echo "| \`$class\` | \`${*:-(none)}\` | $wrong/$RUNS | $crash/$RUNS | ${other:--} |"
+  printf "%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n" "$version" "$(uname -s)" "$arch" "$class" "${*:-}" "$RUNS" "$wrong" "$crash" "${other# }" >> "$results"
 }
 
 for class in Repro ReproCrash26 ReproNoString; do
