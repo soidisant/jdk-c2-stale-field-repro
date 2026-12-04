@@ -152,9 +152,13 @@ Raw data: <a href="results.json">results.json</a>.</p>
 
 <h2>Upstream status</h2>
 <ul>
-<li>The fix in JDK 27 is not identified. Candidates found only in jdk27u: JDK-8375442, JDK-8370416.</li>
-<li>JDK-8327963 is already in JDK 26, which is still affected: not sufficient on its own.</li>
-<li>No backport to 25u is in progress.</li>
+<li>Reported as <a href="https://bugs.openjdk.org/browse/JDK-8399085"><b>JDK-8399085</b></a> (HotSpot, JIT compilers).</li>
+<li>Regression introduced in JDK 24 build 18: 24+17 passes, 24+18 fails (triage comment, Oracle JDK on Windows 11).
+The bug is linked to JDK-8334060 (JEP 475, late barrier expansion for G1, integrated in 24+18).</li>
+<li>Not specific to G1: on JDK 25.0.5.1 the failure also occurs with Parallel, Serial and ZGC, not with Shenandoah
+(3 runs each, macOS aarch64).</li>
+<li>Fixed in JDK 27 by a change not identified yet; JDK-8327963 (already in 26) is not sufficient on its own. No backport
+to 25u in progress.</li>
 </ul>
 
 <h2>More</h2>

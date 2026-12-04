@@ -1,5 +1,9 @@
 # C2: field read back as stale `null` right after being written (JDK 24, 25, 26)
 
+Reported as **[JDK-8399085](https://bugs.openjdk.org/browse/JDK-8399085)**. Regression introduced in JDK 24 build 18
+(24+17 passes, 24+18 fails, per the triage comment), linked to JDK-8334060 (JEP 475, late barrier expansion for G1).
+Not specific to G1: on JDK 25.0.5.1 it also fails with Parallel, Serial and ZGC, not with Shenandoah (3 runs each).
+
 Single-file reproducers, no dependency. Quick start (any JDK 11+, source-launcher mode):
 
 ```
@@ -126,6 +130,8 @@ V  [libjvm.dylib+0x2ec1c4]  Compile::Optimize()+0x77c
 ```
 
 ## Upstream history (GitHub mirrors; not verified by building a patched JDK)
+
+Introduced by JDK 24 build 18 (see JDK-8399085, linked to JDK-8334060).
 
 The fix is in JDK 27 and is **not identified**. Changes found in jdk27u and not found in jdk25u by a GitHub commit search
 (`gh api search/commits` on openjdk/jdk25u, jdk26u, jdk27u), possibly related:
